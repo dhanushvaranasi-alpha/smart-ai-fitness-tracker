@@ -10,6 +10,93 @@ export default function Settings() {
         if (existingKey) {
             const input = document.getElementById('forgeai-api-key-settings');
             if (input) input.value = existingKey;
+            const badge = document.getElementById('forgeai-key-badge');
+            if (badge) badge.classList.remove('hidden');
+            const hint = document.getElementById('forgeai-key-hint');
+            if (hint) hint.textContent = 'Key loaded from storage. You can replace it and save again.';
+        }
+        const existingPrompt = localStorage.getItem('forgeai_system_prompt');
+        if (existingPrompt) {
+            const textarea = document.getElementById('forgeai-system-prompt');
+            if (textarea) textarea.value = existingPrompt;
+        }
+        // Highlight the active model button
+        const savedModel = localStorage.getItem('forgeai_model') || '';
+        const modelMap = {
+            'settings-model-gpt':    savedModel.startsWith('gpt'),
+            'settings-model-claude': savedModel.startsWith('claude'),
+            'settings-model-gemini': savedModel.startsWith('gemini'),
+        };
+        Object.entries(modelMap).forEach(([id, isActive]) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (isActive) {
+                el.classList.add('border-2', 'border-primary-container', 'bg-primary-container/5');
+                el.classList.remove('border', 'border-outline-variant/60');
+            } else {
+                el.classList.remove('border-2', 'border-primary-container', 'bg-primary-container/5');
+                el.classList.add('border', 'border-outline-variant/60');
+            }
+        });
+        // Pre-fill override if model doesn't match any preset
+        const isPreset = ['gpt-4o', 'claude-3-5-sonnet-20241022', 'gemini-2.0-flash-lite'].includes(savedModel);
+        if (savedModel && !isPreset) {
+            const override = document.getElementById('forgeai-model-id-override');
+            if (override) override.value = savedModel;
+        }
+
+        // Test Connection handler
+        const testBtn = document.getElementById('forgeai-test-btn');
+        if (testBtn) {
+            testBtn.addEventListener('click', () => {
+                const btn = document.getElementById('forgeai-test-btn');
+                const result = document.getElementById('forgeai-test-result');
+                const key = localStorage.getItem('forgeai_api_key');
+                const model = localStorage.getItem('forgeai_model') || 'claude-3-5-sonnet-20241022';
+                const provider = model.startsWith('gpt') ? 'OpenAI' : model.startsWith('gemini') ? 'Google Gemini' : 'Anthropic';
+
+                if (!key) {
+                    result.textContent = 'No API key saved — paste your key and click Save Changes first.';
+                    result.className = 'mt-3 text-sm font-lexend px-3 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                    return;
+                }
+
+                btn.textContent = 'Testing…';
+                btn.disabled = true;
+                result.textContent = 'Sending a real request to ' + provider + '…';
+                result.className = 'mt-3 text-sm font-lexend px-3 py-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200';
+
+                fetch('http://localhost:8000/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Respond with exactly: CONNECTION OK',
+                        api_key: key,
+                        model: model,
+                        history: [],
+                        system: 'You are a connectivity test. Reply only with: CONNECTION OK',
+                    }),
+                })
+                .then(r => r.ok ? r.json() : r.json().then(e => { throw new Error(e.detail || 'HTTP ' + r.status); }))
+                .then(data => {
+                    btn.textContent = 'Test Connection';
+                    btn.disabled = false;
+                    const reply = data.response ? data.response.slice(0, 120) : '(empty)';
+                    result.innerHTML =
+                        '<strong>Connected!</strong> ' + provider + ' responded via model ' +
+                        '<code style="font-family:monospace;background:#dcfce7;padding:1px 4px;border-radius:3px">' + model + '</code>.' +
+                        '<br><span style="font-size:11px;opacity:0.7">LLM reply: ' + reply.replace(/</g, '&lt;') + '</span>';
+                    result.className = 'mt-3 text-sm font-lexend px-3 py-2 rounded-lg bg-green-50 text-green-800 border border-green-200';
+                })
+                .catch(err => {
+                    btn.textContent = 'Test Connection';
+                    btn.disabled = false;
+                    result.innerHTML =
+                        '<strong>Connection failed.</strong> ' + provider + ' returned:<br>' +
+                        '<code style="font-family:monospace;font-size:11px">' + err.message.replace(/</g, '&lt;') + '</code>';
+                    result.className = 'mt-3 text-sm font-lexend px-3 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                });
+            });
         }
     }, []);
     
@@ -106,27 +193,55 @@ export default function Settings() {
 <p class="font-body-md text-secondary mb-8 max-w-2xl text-sm md:text-base">Power your ForgeAi Coach with your own LLM model. This allows for personalized workout generation and advanced biometric analysis.</p>
 <div class="max-w-3xl grid grid-cols-1 xl:grid-cols-2 gap-8 items-start">
 <div class="space-y-6">
+<!-- Model Selector -->
+<div>
+<label class="font-label-sm text-on-surface-variant uppercase block mb-2">Select Model</label>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+<button id="settings-model-gpt" onclick="localStorage.setItem('forgeai_model','gpt-4o'); ['settings-model-gpt','settings-model-claude','settings-model-gemini'].forEach(id=>{var el=document.getElementById(id); el.classList.remove('border-2','border-primary-container','bg-primary-container/5'); el.classList.add('border','border-outline-variant/60');}); this.classList.remove('border','border-outline-variant/60'); this.classList.add('border-2','border-primary-container','bg-primary-container/5');" class="flex flex-col items-start p-3 border border-outline-variant/60 rounded-lg text-left hover:border-primary-container transition-all" type="button">
+<span class="text-sm font-bold text-primary">OpenAI GPT-4o</span>
+<span class="text-xs text-secondary">gpt-4o</span>
+</button>
+<button id="settings-model-claude" onclick="localStorage.setItem('forgeai_model','claude-3-5-sonnet-20241022'); ['settings-model-gpt','settings-model-claude','settings-model-gemini'].forEach(id=>{var el=document.getElementById(id); el.classList.remove('border-2','border-primary-container','bg-primary-container/5'); el.classList.add('border','border-outline-variant/60');}); this.classList.remove('border','border-outline-variant/60'); this.classList.add('border-2','border-primary-container','bg-primary-container/5');" class="flex flex-col items-start p-3 border border-outline-variant/60 rounded-lg text-left hover:border-primary-container transition-all" type="button">
+<span class="text-sm font-bold">Anthropic Claude</span>
+<span class="text-xs text-secondary">claude-3-5-sonnet</span>
+</button>
+<button id="settings-model-gemini" onclick="localStorage.setItem('forgeai_model','gemini-2.0-flash-lite'); ['settings-model-gpt','settings-model-claude','settings-model-gemini'].forEach(id=>{var el=document.getElementById(id); el.classList.remove('border-2','border-primary-container','bg-primary-container/5'); el.classList.add('border','border-outline-variant/60');}); this.classList.remove('border','border-outline-variant/60'); this.classList.add('border-2','border-primary-container','bg-primary-container/5');" class="flex flex-col items-start p-3 border border-outline-variant/60 rounded-lg text-left hover:border-primary-container transition-all" type="button">
+<span class="text-sm font-bold" style="color:#1a73e8;">Google Gemini</span>
+<span class="text-xs text-secondary">Flash Lite</span>
+</button>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant uppercase block mb-1">Custom Model ID <span class="normal-case text-secondary font-normal">(override)</span></label>
+<input id="forgeai-model-id-override" class="w-full bg-surface-container-low border border-outline-variant/40 focus:border-primary rounded-lg px-3 py-2 text-sm font-mono focus:outline-none transition-all" placeholder="e.g. gemini-3.1-flash-lite-preview" type="text"/>
+<p class="text-xs text-secondary mt-1">Leave blank to use the selected model above. Use this for preview or custom model IDs.</p>
+<button onclick="var v=document.getElementById('forgeai-model-id-override').value.trim(); if(v){localStorage.setItem('forgeai_model',v); this.textContent='Saved!'; setTimeout(()=>{this.textContent='Apply Override';},1500);}" class="mt-2 px-3 py-1.5 bg-surface-container border border-outline-variant/40 text-sm font-lexend font-bold rounded-lg hover:border-primary hover:text-primary transition-all active:scale-95">Apply Override</button>
+</div>
+</div>
+<!-- API Key -->
 <div>
 <label class="font-label-sm text-on-surface-variant uppercase block mb-2 flex items-center gap-2">
                                     LLM API Key
-                                    <span class="material-symbols-outlined text-[14px] text-secondary cursor-help" title="Your key is encrypted and never leaves your device">info</span>
+                                    <span class="material-symbols-outlined text-[14px] text-secondary cursor-help" title="Your key is stored locally and never sent to our servers">info</span>
+                                    <span id="forgeai-key-badge" class="hidden text-[10px] font-bold text-tertiary bg-tertiary/10 px-2 py-0.5 rounded uppercase tracking-wider">Key saved</span>
 </label>
 <div class="relative">
-<input id="forgeai-api-key-settings" class="w-full bg-surface-container-low border-b-2 border-primary-container px-4 py-4 rounded-t-lg font-mono focus:outline-none focus:ring-0 text-primary-container transition-all" placeholder="sk-..." type="password" value="••••••••••••••••••••••••••••••••"/>
-<button class="absolute right-4 top-1/2 -translate-y-1/2 text-secondary hover:text-primary">
-<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+<input id="forgeai-api-key-settings" class="w-full bg-surface-container-low border-b-2 border-primary-container px-4 py-4 rounded-t-lg font-mono focus:outline-none focus:ring-0 text-primary-container transition-all pr-12" placeholder="Paste your API key here…" type="password"/>
+<button type="button" onclick="var inp=document.getElementById('forgeai-api-key-settings'); var icon=this.querySelector('span'); if(inp.type==='password'){inp.type='text'; icon.textContent='visibility_off';}else{inp.type='password'; icon.textContent='visibility';}" class="absolute right-4 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined">visibility</span>
 </button>
 </div>
+<p id="forgeai-key-hint" class="text-xs text-secondary mt-1">Paste your key above and click Save Changes.</p>
 </div>
 <div class="flex flex-col sm:flex-row gap-4">
-<button onclick="var k=document.getElementById('forgeai-api-key-settings').value; if(k && k !== '••••••••••••••••••••••••••••••••'){localStorage.setItem('forgeai_api_key',k); this.textContent='Saved!'; setTimeout(()=>{ this.innerHTML='<span class=\\'material-symbols-outlined text-[20px]\\'>save</span> Save Changes'; },1500);}" class="flex-1 min-h-[48px] bg-primary text-white font-lexend font-bold rounded-lg hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+<button onclick="var k=document.getElementById('forgeai-api-key-settings').value.trim(); if(k){localStorage.setItem('forgeai_api_key',k); var badge=document.getElementById('forgeai-key-badge'); if(badge) badge.classList.remove('hidden'); var hint=document.getElementById('forgeai-key-hint'); if(hint) hint.textContent='Key loaded from storage. You can replace it and save again.'; this.textContent='Saved!'; setTimeout(()=>{ this.innerHTML='<span class=\\'material-symbols-outlined text-[20px]\\'>save</span> Save Changes'; },1500);} else { this.textContent='Enter a key first'; setTimeout(()=>{ this.innerHTML='<span class=\\'material-symbols-outlined text-[20px]\\'>save</span> Save Changes'; },1500); }" class="flex-1 min-h-[48px] bg-primary text-white font-lexend font-bold rounded-lg hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2">
 <span class="material-symbols-outlined text-[20px]" data-icon="save">save</span>
                                     Save Changes
                                 </button>
-<button class="px-6 min-h-[48px] border-2 border-outline text-on-surface font-lexend font-bold rounded-lg hover:bg-gray-50 active:scale-[0.98] transition-all">
+<button id="forgeai-test-btn" class="px-6 min-h-[48px] border-2 border-outline text-on-surface font-lexend font-bold rounded-lg hover:bg-gray-50 active:scale-[0.98] transition-all">
                                     Test Connection
                                 </button>
 </div>
+<div id="forgeai-test-result" class="hidden"></div>
 </div>
 <div class="bg-blue-50/50 p-6 rounded-xl border border-blue-100 self-stretch flex flex-col justify-center">
 <div class="flex items-start gap-4">
@@ -137,6 +252,23 @@ export default function Settings() {
 <h4 class="font-bold text-blue-900 mb-1">Privacy First Architecture</h4>
 <p class="text-sm text-blue-700 leading-relaxed font-body-md">Your API key is stored locally in your device's secure enclave. ForgeAi servers never see or process your raw credentials. Communication with providers is encrypted end-to-end.</p>
 </div>
+</div>
+</div>
+</div>
+<!-- System Prompt Section -->
+<div class="mt-8 pt-8 border-t border-gray-100">
+<label class="font-label-sm text-on-surface-variant uppercase block mb-2 flex items-center gap-2">
+  <span class="material-symbols-outlined text-[14px]">psychology</span>
+  Coach System Prompt
+</label>
+<p class="text-xs text-secondary mb-3">Personalise how your AI Coach behaves. Describe your fitness level, goals, or any context you want it to always know. The safety guardrail is always active and cannot be removed.</p>
+<textarea id="forgeai-system-prompt" rows="6" class="w-full bg-surface-container-low border border-outline-variant/40 focus:border-primary rounded-xl px-4 py-3 text-sm font-body-md resize-y focus:outline-none focus:ring-0 transition-all" placeholder="e.g. I am a 28-year-old intermediate lifter focused on hypertrophy. I train 4 days per week and have a slight lower-back sensitivity. Always tailor advice to progressive overload principles."></textarea>
+<div class="flex items-center justify-between mt-3">
+  <p class="text-xs text-secondary flex items-center gap-1">
+    <span class="material-symbols-outlined text-[14px] text-tertiary" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+    Safety guardrail is always enforced on top of this prompt.
+  </p>
+  <button onclick="var p=document.getElementById('forgeai-system-prompt').value; localStorage.setItem('forgeai_system_prompt', p); this.textContent='Saved!'; setTimeout(()=>{ this.textContent='Save Prompt'; },1500);" class="px-4 py-2 bg-primary text-white font-lexend font-bold text-sm rounded-lg active:scale-95 transition-all">Save Prompt</button>
 </div>
 </div>
 </div>

@@ -53,14 +53,18 @@ export default function Onboarding() {
 </div>
 <div class="space-y-sm">
 <label class="font-label-sm text-on-surface-variant block">SELECT YOUR PREFERRED MODEL</label>
-<div class="grid grid-cols-2 gap-sm">
-<button id="model-gpt" onclick="localStorage.setItem('forgeai_model','gpt-4o'); document.getElementById('model-gpt').classList.add('border-2','border-primary-container','bg-primary-container/5'); document.getElementById('model-claude').classList.remove('border-2','border-primary-container','bg-primary-container/5'); document.getElementById('model-claude').classList.add('border','border-outline-variant');" class="flex flex-col items-start p-md border border-outline-variant rounded-lg text-left hover:border-primary-container transition-all" type="button">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-sm">
+<button id="model-gpt" onclick="localStorage.setItem('forgeai_model','gpt-4o'); ['model-gpt','model-claude','model-gemini'].forEach(id=>{var el=document.getElementById(id); el.classList.remove('border-2','border-primary-container','bg-primary-container/5'); el.classList.add('border','border-outline-variant');}); this.classList.remove('border','border-outline-variant'); this.classList.add('border-2','border-primary-container','bg-primary-container/5');" class="flex flex-col items-start p-md border border-outline-variant rounded-lg text-left hover:border-primary-container transition-all" type="button">
 <span class="font-headline-md text-body-md font-bold text-primary">OpenAI GPT-4o</span>
 <span class="font-label-sm text-secondary">Optimized for complex strategy</span>
 </button>
-<button id="model-claude" onclick="localStorage.setItem('forgeai_model','claude-3-5-sonnet-20241022'); document.getElementById('model-claude').classList.add('border-2','border-primary-container','bg-primary-container/5'); document.getElementById('model-gpt').classList.remove('border-2','border-primary-container','bg-primary-container/5'); document.getElementById('model-gpt').classList.add('border','border-outline-variant');" class="flex flex-col items-start p-md border-2 border-primary-container bg-primary-container/5 rounded-lg text-left transition-all" type="button">
+<button id="model-claude" onclick="localStorage.setItem('forgeai_model','claude-3-5-sonnet-20241022'); ['model-gpt','model-claude','model-gemini'].forEach(id=>{var el=document.getElementById(id); el.classList.remove('border-2','border-primary-container','bg-primary-container/5'); el.classList.add('border','border-outline-variant');}); this.classList.remove('border','border-outline-variant'); this.classList.add('border-2','border-primary-container','bg-primary-container/5');" class="flex flex-col items-start p-md border border-outline-variant rounded-lg text-left hover:border-primary-container transition-all" type="button">
 <span class="font-headline-md text-body-md font-bold">Anthropic Claude 3.5</span>
 <span class="font-label-sm text-secondary">Best for detailed nutrition plans</span>
+</button>
+<button id="model-gemini" onclick="localStorage.setItem('forgeai_model','gemini-2.0-flash-lite'); ['model-gpt','model-claude','model-gemini'].forEach(id=>{var el=document.getElementById(id); el.classList.remove('border-2','border-primary-container','bg-primary-container/5'); el.classList.add('border','border-outline-variant');}); this.classList.remove('border','border-outline-variant'); this.classList.add('border-2','border-primary-container','bg-primary-container/5');" class="flex flex-col items-start p-md border-2 border-primary-container bg-primary-container/5 rounded-lg text-left transition-all" type="button">
+<span class="font-headline-md text-body-md font-bold" style="color:#1a73e8;">Google Gemini</span>
+<span class="font-label-sm text-secondary">Flash Lite · Fast &amp; efficient</span>
 </button>
 </div>
 </div>
@@ -107,7 +111,7 @@ export default function Onboarding() {
 <span class="material-symbols-outlined">arrow_back</span>
                                 Previous
                             </button>
-<a href="/dashboard" onclick="var k=document.getElementById('api_key').value; if(k){localStorage.setItem('forgeai_api_key',k);}" class="bg-primary-container text-white px-xl py-md rounded-lg font-headline-md font-bold flex items-center gap-2 hover:bg-primary shadow-lg active:scale-95 transition-all">
+<a href="/dashboard" onclick="var k=document.getElementById('api_key').value; if(k){localStorage.setItem('forgeai_api_key',k);} if(!localStorage.getItem('forgeai_model')){localStorage.setItem('forgeai_model','claude-3-5-sonnet-20241022');}" class="bg-primary-container text-white px-xl py-md rounded-lg font-headline-md font-bold flex items-center gap-2 hover:bg-primary shadow-lg active:scale-95 transition-all">
                                 Continue Setup
                                 <span class="material-symbols-outlined">arrow_forward</span>
 </a>

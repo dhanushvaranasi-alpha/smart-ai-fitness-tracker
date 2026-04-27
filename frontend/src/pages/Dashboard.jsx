@@ -244,15 +244,15 @@ export default function Dashboard() {
 <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
 <span class="font-lexend text-[10px] font-semibold uppercase tracking-wider mt-1">Dashboard</span>
 </a>
-<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 px-3 py-1.5 hover:text-blue-500 dark:hover:text-blue-400 transition-colors" href="#">
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 px-3 py-1.5 hover:text-blue-500 dark:hover:text-blue-400 transition-colors" href="/aicoach">
 <span class="material-symbols-outlined">psychology</span>
 <span class="font-lexend text-[10px] font-semibold uppercase tracking-wider mt-1">Coach</span>
 </a>
-<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 px-3 py-1.5 hover:text-blue-500 dark:hover:text-blue-400 transition-colors" href="#">
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 px-3 py-1.5 hover:text-blue-500 dark:hover:text-blue-400 transition-colors" href="/progress">
 <span class="material-symbols-outlined">insights</span>
 <span class="font-lexend text-[10px] font-semibold uppercase tracking-wider mt-1">Progress</span>
 </a>
-<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 px-3 py-1.5 hover:text-blue-500 dark:hover:text-blue-400 transition-colors" href="#">
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 px-3 py-1.5 hover:text-blue-500 dark:hover:text-blue-400 transition-colors" href="/leaderboard">
 <span class="material-symbols-outlined">leaderboard</span>
 <span class="font-lexend text-[10px] font-semibold uppercase tracking-wider mt-1">Leaderboard</span>
 </a>

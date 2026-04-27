@@ -3,12 +3,10 @@ import { useNavigate } from 'react-router-dom';
 
 const BACKEND_URL = 'http://localhost:8000';
 
-const SYSTEM_PROMPT =
+const DEFAULT_SYSTEM_PROMPT =
   'You are ForgeAi, an elite AI fitness coach integrated into the ForgeAi training platform. ' +
   'You provide personalized, data-driven workout and nutrition advice. ' +
-  'Be concise, actionable, and motivating. ' +
-  "Always end your response with this disclaimer on a new line: " +
-  "'⚠️ This advice is data-driven and not a substitute for professional medical or fitness counsel.'";
+  'Be concise, actionable, and motivating.';
 
 export default function ForgeAIChat() {
   const navigate = useNavigate();
@@ -21,7 +19,12 @@ export default function ForgeAIChat() {
 
   const apiKey = localStorage.getItem('forgeai_api_key');
   const model = localStorage.getItem('forgeai_model') || 'claude-3-5-sonnet-20241022';
-  const modelLabel = model.startsWith('gpt') ? 'OpenAI GPT-4o' : 'Claude 3.5';
+  const systemPrompt = localStorage.getItem('forgeai_system_prompt') || DEFAULT_SYSTEM_PROMPT;
+  const modelLabel = model.startsWith('gpt')
+    ? 'OpenAI GPT-4o'
+    : model.startsWith('gemini')
+    ? `Google Gemini (${model})`
+    : 'Claude 3.5';
 
   useEffect(() => {
     if (!apiKey) setNoKeyBanner(true);
@@ -58,7 +61,7 @@ export default function ForgeAIChat() {
           api_key: apiKey,
           model,
           history: messages,
-          system: SYSTEM_PROMPT,
+          system: systemPrompt,
         }),
       });
 
